@@ -26,6 +26,12 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 5000,
     sourcemap: true,
+    rollupOptions: {
+      input: {
+        main: './index.html',
+        embed: './embed.html',
+      },
+    },
   },
   customLogger,
 })

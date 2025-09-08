@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pydantic.run Embed - Advanced Example</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        .example-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 8px 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button.secondary {
+            background: #2196F3;
+        }
+        button.secondary:hover {
+            background: #1976D2;
+        }
+        button.danger {
+            background: #f44336;
+        }
+        button.danger:hover {
+            background: #d32f2f;
+        }
+        .output-log {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        .info {
+            background: #e8f4fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .editor-container {
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .status.ready {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        .status.running {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <h1>Advanced Pydantic.run Embed Example</h1>
+    
+    <div class="info">
+        <p>This example demonstrates advanced features of the pydantic.run embed API including:</p>
+        <ul>
+            <li>Programmatic control (run, set code, get code)</li>
+            <li>Event handling (ready, output, complete)</li>
+            <li>Custom configurations (hide UI elements, themes, read-only mode)</li>
+            <li>Multiple editor instances</li>
+        </ul>
+    </div>
+
+    <!-- Example 1: Full Control Editor -->
+    <div class="example-section">
+        <h2>Example 1: Full Control Editor</h2>
+        <div class="controls">
+            <button onclick="runCode()">Run Code</button>
+            <button class="secondary" onclick="setCustomCode()">Set Custom Code</button>
+            <button class="secondary" onclick="getCode()">Get Current Code</button>
+            <button class="danger" onclick="clearOutput()">Clear Output</button>
+        </div>
+        <div class="editor-container">
+            <div id="editor1"></div>
+        </div>
+        <div id="status1" class="status ready">Editor Ready</div>
+        <div id="output1" class="output-log">Output will appear here...</div>
+    </div>
+
+    <!-- Example 2: Minimal Read-Only Editor -->
+    <div class="example-section">
+        <h2>Example 2: Minimal Read-Only Editor (Auto-Run)</h2>
+        <p>This editor is read-only, has no buttons, and auto-runs on load.</p>
+        <div class="editor-container">
+            <div id="editor2"></div>
+        </div>
+        <div id="output2" class="output-log">Output will appear here...</div>
+    </div>
+
+    <!-- Example 3: Custom Themed Editor -->
+    <div class="example-section">
+        <h2>Example 3: Customized Editor</h2>
+        <p>This editor has custom height, no header, and hides version info.</p>
+        <div class="controls">
+            <button onclick="editor3.run()">Run Editor 3</button>
+        </div>
+        <div class="editor-container">
+            <div id="editor3"></div>
+        </div>
+    </div>
+
+    <!-- For local development -->
+    <script src="http://localhost:5173/pydantic-embed.js"></script>
+    <!-- For production: <script src="https://pydantic.run/pydantic-embed.js"></script> -->
+
+    <script>
+        let outputLog1 = [];
+        let editor1, editor2, editor3;
+
+        // Example 1: Full Control Editor
+        editor1 = new PydanticEmbed('#editor1', {
+            baseUrl: 'http://localhost:5173', // Change to https://pydantic.run for production
+            height: '400px',
+            initialCode: `from pydantic import BaseModel, Field, validator
+from typing import Optional
+from datetime import datetime
+
+class Product(BaseModel):
+    id: int
+    name: str = Field(..., min_length=1, max_length=100)
+    price: float = Field(..., gt=0)
+    description: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.now)
+    
+    @validator('price')
+    def price_must_be_positive(cls, v):
+        if v <= 0:
+            raise ValueError('Price must be positive')
+        return round(v, 2)
+
+# Create a product
+product = Product(
+    id=1,
+    name="Laptop",
+    price=999.99,
+    description="High-performance laptop"
+)
+
+print("Product Details:")
+print(f"  Name: {product.name}")
+print(f"  Price: ${product.price}")
+print(f"  Created: {product.created_at}")
+print("\\nJSON Output:")
+print(product.model_dump_json(indent=2))`,
+            onReady: function() {
+                document.getElementById('status1').textContent = 'Editor Ready';
+                document.getElementById('status1').className = 'status ready';
+            },
+            onOutput: function(output) {
+                outputLog1.push(output);
+                document.getElementById('output1').textContent = output;
+                document.getElementById('status1').textContent = 'Running...';
+                document.getElementById('status1').className = 'status running';
+            },
+            onComplete: function(output) {
+                document.getElementById('status1').textContent = 'Execution Complete';
+                document.getElementById('status1').className = 'status ready';
+            },
+            onCode: function(code) {
+                console.log('Current code:', code);
+                alert('Code retrieved! Check console for details.');
+            }
+        });
+
+        // Example 2: Minimal Read-Only Editor
+        editor2 = new PydanticEmbed('#editor2', {
+            baseUrl: 'http://localhost:5173',
+            height: '300px',
+            hideButtons: true,
+            hideHeader: true,
+            hideVersions: true,
+            readOnly: true,
+            autoRun: true,
+            initialCode: `import sys
+print(f"Python {sys.version}")
+print("This is a read-only editor with auto-run enabled!")
+
+# Calculate fibonacci sequence
+def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n-1) + fibonacci(n-2)
+
+print("\\nFibonacci sequence:")
+for i in range(10):
+    print(f"F({i}) = {fibonacci(i)}")`,
+            onOutput: function(output) {
+                document.getElementById('output2').textContent = output;
+            }
+        });
+
+        // Example 3: Custom Themed Editor
+        editor3 = new PydanticEmbed('#editor3', {
+            baseUrl: 'http://localhost:5173',
+            height: '350px',
+            hideHeader: true,
+            hideVersions: true,
+            initialCode: `from pydantic import BaseModel
+from typing import List
+
+class Task(BaseModel):
+    title: str
+    completed: bool = False
+    tags: List[str] = []
+
+class TodoList(BaseModel):
+    tasks: List[Task]
+    
+    def add_task(self, title: str, tags: List[str] = []):
+        self.tasks.append(Task(title=title, tags=tags))
+    
+    def complete_task(self, index: int):
+        if 0 <= index < len(self.tasks):
+            self.tasks[index].completed = True
+    
+    def get_pending(self):
+        return [t for t in self.tasks if not t.completed]
+
+# Create a todo list
+todo = TodoList(tasks=[])
+todo.add_task("Learn Pydantic", ["python", "validation"])
+todo.add_task("Build an API", ["fastapi", "backend"])
+todo.add_task("Write tests", ["testing", "pytest"])
+
+# Complete first task
+todo.complete_task(0)
+
+print("All tasks:")
+for i, task in enumerate(todo.tasks):
+    status = "✓" if task.completed else "○"
+    print(f"{status} {i+1}. {task.title} [{', '.join(task.tags)}]")
+
+print(f"\\nPending tasks: {len(todo.get_pending())}")`,
+            onReady: function() {
+                console.log('Editor 3 ready');
+            }
+        });
+
+        // Control functions for Example 1
+        function runCode() {
+            document.getElementById('output1').textContent = 'Running...';
+            editor1.run();
+        }
+
+        function setCustomCode() {
+            const customCode = `# Custom code set via API
+import random
+import string
+
+def generate_password(length=12):
+    """Generate a random password"""
+    chars = string.ascii_letters + string.digits + string.punctuation
+    return ''.join(random.choice(chars) for _ in range(length))
+
+# Generate 5 passwords
+print("Generated Passwords:")
+for i in range(5):
+    print(f"  {i+1}. {generate_password()}")`;
+            
+            editor1.setCode(customCode);
+            alert('Custom code has been set!');
+        }
+
+        function getCode() {
+            editor1.getCode();
+        }
+
+        function clearOutput() {
+            document.getElementById('output1').textContent = 'Output cleared.';
+            outputLog1 = [];
+        }
+    </script>
+</body>
+</html>

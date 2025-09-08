@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pydantic.run Embed - Basic Example</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+        }
+        .editor-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        .info {
+            background: #e8f4fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Basic Pydantic.run Embed Example</h1>
+    
+    <div class="info">
+        <p>This example demonstrates the simplest way to embed the pydantic.run editor in your webpage.</p>
+        <p>The editor below is fully functional - you can edit the code and click "Run" to execute it.</p>
+    </div>
+
+    <div class="editor-container">
+        <div id="pydantic-editor"></div>
+    </div>
+
+    <div class="info">
+        <h3>How to embed:</h3>
+        <ol>
+            <li>Include the embed library: <code>&lt;script src="https://pydantic.run/pydantic-embed.js"&gt;&lt;/script&gt;</code></li>
+            <li>Create a container: <code>&lt;div id="pydantic-editor"&gt;&lt;/div&gt;</code></li>
+            <li>Initialize: <code>PydanticEmbed.embed('#pydantic-editor', options)</code></li>
+        </ol>
+    </div>
+
+    <!-- For local development, use the local path -->
+    <script src="http://localhost:5173/pydantic-embed.js"></script>
+    <!-- For production, use: -->
+    <!-- <script src="https://pydantic.run/pydantic-embed.js"></script> -->
+
+    <script>
+        // Initialize the editor
+        const editor = PydanticEmbed.embed('#pydantic-editor', {
+            baseUrl: 'http://localhost:5173', // Change to https://pydantic.run for production
+            height: '500px',
+            initialCode: `from pydantic import BaseModel
+
+class User(BaseModel):
+    name: str
+    age: int
+    email: str
+
+# Create a user instance
+user = User(
+    name="Alice",
+    age=30,
+    email="alice@example.com"
+)
+
+print(f"User: {user}")
+print(f"JSON: {user.model_dump_json(indent=2)}")`,
+            onReady: function() {
+                console.log('Editor is ready!');
+            },
+            onOutput: function(output) {
+                console.log('Output received:', output);
+            },
+            onComplete: function(output) {
+                console.log('Execution complete:', output);
+            }
+        });
+    </script>
+</body>
+</html>

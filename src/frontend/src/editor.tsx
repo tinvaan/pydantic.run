@@ -8,6 +8,17 @@ import type { Editor } from './monacoEditor'
 interface EditorProps {
   runCode: (files: CodeFile[]) => void
   running: boolean
+  embed?: boolean
+  embedConfig?: {
+    hideHeader?: boolean
+    hideVersions?: boolean
+    hideButtons?: boolean
+    autoRun?: boolean
+    theme?: 'light' | 'dark'
+    initialCode?: string
+    height?: string
+    readOnly?: boolean
+  }
 }
 
 export default function (props: EditorProps) {
@@ -25,18 +36,25 @@ export default function (props: EditorProps) {
   let clearForkTimeout: number
 
   onMount(async () => {
-    const [{ Editor, KeyMod, KeyCode }, { files, allowSave, allowFork }] = await Promise.all([
+    const [{ Editor, KeyMod, KeyCode }, retrieveResult] = await Promise.all([
       import('./monacoEditor'),
-      retrieve(),
+      props.embed && props.embedConfig?.initialCode 
+        ? Promise.resolve({ 
+            files: [{ name: 'main.py', content: props.embedConfig.initialCode, activeIndex: 1 }],
+            allowSave: false,
+            allowFork: false
+          })
+        : retrieve(),
     ])
 
+    const { files, allowSave, allowFork } = retrieveResult
     const active = findActive(files)
     const file = files.find((f) => f.activeIndex === active)
-    editor = new Editor(editorEl, file)
+    editor = new Editor(editorEl, file, props.embedConfig?.readOnly)
 
     setFiles(files)
-    setShowSave(allowSave)
-    setShowFork(allowFork)
+    setShowSave(!props.embed && allowSave)
+    setShowFork(!props.embed && allowFork)
 
     const searchParams = new URLSearchParams(location.search)
     const tab = searchParams.get('tab')
@@ -45,11 +63,26 @@ export default function (props: EditorProps) {
     }
 
     editor.addCommand(KeyMod.CtrlCmd | KeyCode.Enter, run)
-    editor.addCommand(KeyMod.CtrlCmd | KeyCode.KeyS, () => save(updateFiles(editor!.getValue()), true))
-    editor.onDidChangeModelContent(() => {
-      clearTimeout(clearSaveTimeout)
-      clearSaveTimeout = setTimeout(() => save(updateFiles(editor!.getValue())), 1200)
-    })
+    if (!props.embed) {
+      editor.addCommand(KeyMod.CtrlCmd | KeyCode.KeyS, () => save(updateFiles(editor!.getValue()), true))
+      editor.onDidChangeModelContent(() => {
+        clearTimeout(clearSaveTimeout)
+        clearSaveTimeout = setTimeout(() => save(updateFiles(editor!.getValue())), 1200)
+      })
+    }
+
+    // Listen for embed events
+    if (props.embed) {
+      window.addEventListener('setEditorCode', (e: any) => {
+        editor!.setValue(e.detail)
+      })
+      window.addEventListener('getEditorCode', () => {
+        window.parent.postMessage({ 
+          type: 'pydantic-run:code', 
+          code: editor!.getValue() 
+        }, '*')
+      })
+    }
   })
 
   async function save(files: CodeFile[], verbose: boolean = false, fork: boolean = false) {
@@ -162,7 +195,7 @@ export default function (props: EditorProps) {
             <span class={fadeOut() ? 'middle status fade fadeout' : 'middle status fade'}>{saveStatus()}</span>
           </div>
           <div class="flex">
-            {showSave() && (
+            {!props.embedConfig?.hideButtons && showSave() && (
               <div class="toggle" title="Save changes to on pydantic.run's infra">
                 <span class="middle">Save</span>
                 <label class="switch">
@@ -175,7 +208,7 @@ export default function (props: EditorProps) {
                 </label>
               </div>
             )}
-            {showFork() && (
+            {!props.embedConfig?.hideButtons && showFork() && (
               <div>
                 <button
                   class="blue"
@@ -187,16 +220,18 @@ export default function (props: EditorProps) {
                 </button>
               </div>
             )}
-            <div>
-              <button
-                class="green"
-                onClick={run}
-                disabled={props.running}
-                title="Run code in your browser and display the output"
-              >
-                Run
-              </button>
-            </div>
+            {!props.embedConfig?.hideButtons && (
+              <div>
+                <button
+                  class="green"
+                  onClick={run}
+                  disabled={props.running}
+                  title="Run code in your browser and display the output"
+                >
+                  Run
+                </button>
+              </div>
+            )}
           </div>
         </footer>
       </Show>

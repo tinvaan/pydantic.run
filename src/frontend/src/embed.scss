@@ -1,0 +1,56 @@
+.embed-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+
+  &.light-theme {
+    background: #fff;
+    color: #333;
+
+    .editor {
+      border: 1px solid #ddd;
+    }
+
+    .output {
+      background: #f5f5f5;
+      color: #333;
+    }
+  }
+
+  .embed-header {
+    padding: 10px 20px;
+    border-bottom: 1px solid #333;
+    
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+  }
+
+  .embed-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    gap: 10px;
+    padding: 10px;
+
+    > * {
+      flex: 1;
+    }
+  }
+
+  &.hide-buttons {
+    .toggle,
+    button {
+      display: none;
+    }
+  }
+
+  &.read-only {
+    .editor {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+  }
+}

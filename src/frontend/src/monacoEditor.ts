@@ -17,7 +17,7 @@ export class Editor {
   private readonly editor: monaco.editor.IStandaloneCodeEditor
   private readonly languages: monaco.languages.ILanguageExtensionPoint[]
 
-  constructor(element: HTMLElement, file: CodeFile | undefined) {
+  constructor(element: HTMLElement, file: CodeFile | undefined, readOnly?: boolean) {
     this.languages = monaco.languages.getLanguages()
     this.editor = monaco.editor.create(element, {
       value: file ? file.content : '',
@@ -27,6 +27,7 @@ export class Editor {
       minimap: {
         enabled: false,
       },
+      readOnly: readOnly || false,
     })
   }
 
@@ -52,6 +53,10 @@ export class Editor {
       monaco.editor.setModelLanguage(this.editor.getModel()!, language)
     }
     this.editor.setValue(file.content)
+  }
+
+  setValue(value: string) {
+    this.editor.setValue(value)
   }
 
   private getLanguage(file: CodeFile | undefined): string {
