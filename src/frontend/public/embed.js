@@ -60,7 +60,7 @@
 
       // Create iframe
       this.iframe = document.createElement('iframe');
-      this.iframe.src = `${this.options.baseUrl}/embed.html?${params.toString()}`;
+      this.iframe.src = `${this.options.baseUrl}/src/embed/embed.html?${params.toString()}`;
       this.iframe.style.width = this.options.width;
       this.iframe.style.height = this.options.height;
       this.iframe.style.border = 'none';

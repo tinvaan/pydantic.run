@@ -29,7 +29,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: './index.html',
-        embed: './embed.html',
+        embed: './src/embed/embed.html',
       },
     },
   },

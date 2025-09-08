@@ -52,7 +52,7 @@
     <div class="editor-container">
         <h2>Example 1: Basic Iframe</h2>
         <iframe 
-            src="http://localhost:5173/embed.html"
+            src="http://localhost:5173/src/embed/embed.html"
             width="100%" 
             height="500"
             frameborder="0">
@@ -63,7 +63,7 @@
         <h2>Example 2: Iframe with URL Parameters</h2>
         <p>Hide header, auto-run enabled, with initial code:</p>
         <iframe 
-            src="http://localhost:5173/embed.html?hideHeader=true&autoRun=true&code=print(%22Hello%20from%20embedded%20editor!%22)%0Aprint(%22This%20code%20auto-runs%22)%0A%0Afor%20i%20in%20range(5)%3A%0A%20%20%20%20print(f%22Count%3A%20%7Bi%2B1%7D%22)"
+            src="http://localhost:5173/src/embed/embed.html?hideHeader=true&autoRun=true&code=print(%22Hello%20from%20embedded%20editor!%22)%0Aprint(%22This%20code%20auto-runs%22)%0A%0Afor%20i%20in%20range(5)%3A%0A%20%20%20%20print(f%22Count%3A%20%7Bi%2B1%7D%22)"
             width="100%" 
             height="400"
             frameborder="0">
@@ -74,7 +74,7 @@
         <h2>Example 3: Minimal UI</h2>
         <p>Hide all UI elements for a clean look:</p>
         <iframe 
-            src="http://localhost:5173/embed.html?hideHeader=true&hideVersions=true&hideButtons=true&code=from%20pydantic%20import%20BaseModel%0A%0Aclass%20Message(BaseModel)%3A%0A%20%20%20%20text%3A%20str%0A%20%20%20%20author%3A%20str%0A%0Amsg%20%3D%20Message(text%3D%22Hello%20World%22%2C%20author%3D%22Pydantic%22)%0Aprint(msg)"
+            src="http://localhost:5173/src/embed/embed.html?hideHeader=true&hideVersions=true&hideButtons=true&code=from%20pydantic%20import%20BaseModel%0A%0Aclass%20Message(BaseModel)%3A%0A%20%20%20%20text%3A%20str%0A%20%20%20%20author%3A%20str%0A%0Amsg%20%3D%20Message(text%3D%22Hello%20World%22%2C%20author%3D%22Pydantic%22)%0Aprint(msg)"
             width="100%" 
             height="350"
             frameborder="0">
@@ -98,7 +98,7 @@
     <div class="info">
         <h3>HTML Code Example:</h3>
         <pre>&lt;iframe 
-    src="https://pydantic.run/embed.html?hideHeader=true&autoRun=true&code=print(%22Hello%22)"
+    src="https://pydantic.run/src/embed/embed.html?hideHeader=true&autoRun=true&code=print(%22Hello%22)"
     width="100%" 
     height="500"
     frameborder="0"&gt;

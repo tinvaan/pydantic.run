@@ -73,6 +73,12 @@
             border: 2px solid #ddd;
             border-radius: 4px;
             overflow: hidden;
+            min-height: 300px;
+            position: relative;
+        }
+
+        #editor2 {
+            min-height: 300px;
         }
         code {
             background: #f0f0f0;
@@ -98,7 +104,7 @@
 </head>
 <body>
     <h1>Advanced Pydantic.run Embed Example</h1>
-    
+
     <div class="info">
         <p>This example demonstrates advanced features of the pydantic.run embed API including:</p>
         <ul>
@@ -169,7 +175,7 @@ class Product(BaseModel):
     price: float = Field(..., gt=0)
     description: Optional[str] = None
     created_at: datetime = Field(default_factory=datetime.now)
-    
+
     @validator('price')
     def price_must_be_positive(cls, v):
         if v <= 0:
@@ -186,7 +192,7 @@ product = Product(
 
 print("Product Details:")
 print(f"  Name: {product.name}")
-print(f"  Price: ${product.price}")
+print(f"  Price: {product.price}")
 print(f"  Created: {product.created_at}")
 print("\\nJSON Output:")
 print(product.model_dump_json(indent=2))`,
@@ -253,14 +259,14 @@ class Task(BaseModel):
 
 class TodoList(BaseModel):
     tasks: List[Task]
-    
+
     def add_task(self, title: str, tags: List[str] = []):
         self.tasks.append(Task(title=title, tags=tags))
-    
+
     def complete_task(self, index: int):
         if 0 <= index < len(self.tasks):
             self.tasks[index].completed = True
-    
+
     def get_pending(self):
         return [t for t in self.tasks if not t.completed]
 
@@ -304,7 +310,7 @@ def generate_password(length=12):
 print("Generated Passwords:")
 for i in range(5):
     print(f"  {i+1}. {generate_password()}")`;
-            
+
             editor1.setCode(customCode);
             alert('Custom code has been set!');
         }

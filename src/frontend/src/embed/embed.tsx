@@ -1,9 +1,9 @@
 import { createSignal, onMount } from 'solid-js'
 
 import Convert from 'ansi-to-html'
-import Editor from './editor'
-import Worker from './worker?worker'
-import type { WorkerResponse, RunCode, CodeFile, Versions } from './types'
+import Editor from '../editor'
+import Worker from '../worker?worker'
+import type { WorkerResponse, RunCode, CodeFile, Versions } from '../types'
 
 const decoder = new TextDecoder()
 const ansiConverter = new Convert({ colors: { 1: '#CE9178', 4: '#569CFF', 5: '#F00' } })
