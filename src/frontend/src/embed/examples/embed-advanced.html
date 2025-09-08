@@ -148,15 +148,15 @@
     </div>
 
     <!-- For local development -->
-    <script src="http://localhost:5173/pydantic-embed.js"></script>
-    <!-- For production: <script src="https://pydantic.run/pydantic-embed.js"></script> -->
+    <script src="http://localhost:5173/embed.js"></script>
+    <!-- For production: <script src="https://pydantic.run/embed.js"></script> -->
 
     <script>
         let outputLog1 = [];
         let editor1, editor2, editor3;
 
         // Example 1: Full Control Editor
-        editor1 = new PydanticEmbed('#editor1', {
+        editor1 = new PydanticRun('#editor1', {
             baseUrl: 'http://localhost:5173', // Change to https://pydantic.run for production
             height: '400px',
             initialCode: `from pydantic import BaseModel, Field, validator
@@ -211,7 +211,7 @@ print(product.model_dump_json(indent=2))`,
         });
 
         // Example 2: Minimal Read-Only Editor
-        editor2 = new PydanticEmbed('#editor2', {
+        editor2 = new PydanticRun('#editor2', {
             baseUrl: 'http://localhost:5173',
             height: '300px',
             hideButtons: true,
@@ -238,7 +238,7 @@ for i in range(10):
         });
 
         // Example 3: Custom Themed Editor
-        editor3 = new PydanticEmbed('#editor3', {
+        editor3 = new PydanticRun('#editor3', {
             baseUrl: 'http://localhost:5173',
             height: '350px',
             hideHeader: true,

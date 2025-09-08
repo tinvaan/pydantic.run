@@ -6,7 +6,7 @@
 (function(window) {
   'use strict';
 
-  class PydanticEmbed {
+  class PydanticRun {
     constructor(container, options = {}) {
       if (typeof container === 'string') {
         this.container = document.querySelector(container);
@@ -160,11 +160,11 @@
 
     // Static method for quick embedding
     static embed(selector, options) {
-      return new PydanticEmbed(selector, options);
+      return new PydanticRun(selector, options);
     }
   }
 
   // Export to window
-  window.PydanticEmbed = PydanticEmbed;
+  window.PydanticRun = PydanticRun;
 
 })(window);

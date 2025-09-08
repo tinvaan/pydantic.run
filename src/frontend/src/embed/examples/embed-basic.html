@@ -50,20 +50,20 @@
     <div class="info">
         <h3>How to embed:</h3>
         <ol>
-            <li>Include the embed library: <code>&lt;script src="https://pydantic.run/pydantic-embed.js"&gt;&lt;/script&gt;</code></li>
+            <li>Include the embed library: <code>&lt;script src="https://pydantic.run/embed.js"&gt;&lt;/script&gt;</code></li>
             <li>Create a container: <code>&lt;div id="pydantic-editor"&gt;&lt;/div&gt;</code></li>
-            <li>Initialize: <code>PydanticEmbed.embed('#pydantic-editor', options)</code></li>
+            <li>Initialize: <code>PydanticRun.embed('#pydantic-editor', options)</code></li>
         </ol>
     </div>
 
     <!-- For local development, use the local path -->
-    <script src="http://localhost:5173/pydantic-embed.js"></script>
+    <script src="http://localhost:5173/embed.js"></script>
     <!-- For production, use: -->
-    <!-- <script src="https://pydantic.run/pydantic-embed.js"></script> -->
+    <!-- <script src="https://pydantic.run/embed.js"></script> -->
 
     <script>
         // Initialize the editor
-        const editor = PydanticEmbed.embed('#pydantic-editor', {
+        const editor = PydanticRun.embed('#pydantic-editor', {
             baseUrl: 'http://localhost:5173', // Change to https://pydantic.run for production
             height: '500px',
             initialCode: `from pydantic import BaseModel

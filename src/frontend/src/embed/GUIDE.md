@@ -17,11 +17,11 @@ This guide explains how to embed the pydantic.run Python editor in external webp
     <div id="pydantic-editor"></div>
 
     <!-- Include the embed library -->
-    <script src="https://pydantic.run/pydantic-embed.js"></script>
+    <script src="https://pydantic.run/embed.js"></script>
 
     <!-- Initialize the editor -->
     <script>
-        const editor = PydanticEmbed.embed('#pydantic-editor', {
+        const editor = PydanticRun.embed('#pydantic-editor', {
             height: '500px',
             initialCode: 'print("Hello, World!")'
         });
@@ -168,7 +168,7 @@ onCode: function(code) {
 ### Minimal Read-Only Editor
 
 ```javascript
-const viewer = PydanticEmbed.embed('#viewer', {
+const viewer = PydanticRun.embed('#viewer', {
     readOnly: true,
     hideButtons: true,
     hideHeader: true,
@@ -180,7 +180,7 @@ const viewer = PydanticEmbed.embed('#viewer', {
 ### Interactive Tutorial
 
 ```javascript
-const tutorial = PydanticEmbed.embed('#tutorial', {
+const tutorial = PydanticRun.embed('#tutorial', {
     height: '400px',
     initialCode: '# Try modifying this code\nx = 5\ny = 10\nprint(f"x + y = {x + y}")',
     onComplete: function(output) {
@@ -194,7 +194,7 @@ const tutorial = PydanticEmbed.embed('#tutorial', {
 ### Custom Theme Integration
 
 ```javascript
-const editor = PydanticEmbed.embed('#editor', {
+const editor = PydanticRun.embed('#editor', {
     theme: 'light',
     hideHeader: true,
     onReady: function() {
