@@ -1,0 +1,460 @@
+/* ========================================
+   Consolidated Embed Styles
+   ======================================== */
+
+/* Base container styles */
+.embed-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  position: relative;
+  background: #1e1f2e;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+}
+
+/* Header styles */
+.embed-header {
+  flex-shrink: 0;
+  padding: 10px 20px;
+  border-bottom: 1px solid #333;
+  background: rgba(30, 31, 46, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+.embed-header h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Main content area */
+.embed-content {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.embed-content > * {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Editor panel - wraps the Editor component */
+.editor-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Editor column styles (for the Editor component) */
+.col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Tabs styles */
+.tabs {
+  flex-shrink: 0;
+  min-height: auto;
+  border-bottom: 1px solid #333;
+}
+
+/* Editor styles */
+.editor {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Ensure Monaco editor fills space */
+.cm-editor,
+.code-editor {
+  height: 100%;
+}
+
+/* Footer styles */
+footer {
+  flex-shrink: 0;
+  background: rgba(30, 31, 46, 0.95);
+  border-top: 1px solid #444;
+  padding: 8px 12px;
+  backdrop-filter: blur(10px);
+  margin-top: auto;
+}
+
+footer .flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+footer .status {
+  font-size: 0.85rem;
+  color: #999;
+}
+
+/* Button styles */
+button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+button.green {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  color: white;
+  box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
+}
+
+button.green:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Output panel styles */
+.output-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #333;
+  background: #2a2b3d;
+  padding: 10px;
+  border-radius: 8px;
+  animation: slideIn 0.3s ease;
+}
+
+.output-panel .status,
+.output-panel .installed {
+  font-size: 0.9rem;
+  color: #999;
+  margin-bottom: 10px;
+}
+
+.output-panel .output {
+  flex: 1;
+  overflow: auto;
+  background: #1e1f2e;
+  padding: 12px;
+  border-radius: 6px;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1px solid #333;
+}
+
+.output-panel .versions {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  text-align: right;
+  color: #999;
+}
+
+.output-panel .versions a {
+  color: #999;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.output-panel .versions a:hover {
+  color: #667eea;
+}
+
+/* Terminal link styles */
+.terminal-link {
+  color: #569CFF;
+  text-decoration: underline;
+}
+
+.terminal-link:hover {
+  color: #7eb4ff;
+}
+
+/* Toggle output button */
+.toggle-output {
+  background: #555;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.toggle-output:hover {
+  background: #666;
+}
+
+.toggle-output svg {
+  display: block;
+}
+
+/* Animations */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulseHint {
+  0%, 100% { 
+    opacity: 0.8;
+  }
+  50% { 
+    opacity: 1;
+  }
+}
+
+/* Scroll hint for mobile */
+.scroll-hint {
+  position: fixed;
+  bottom: 60px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  z-index: 200;
+  animation: slideInRight 0.5s ease, pulseHint 2s infinite;
+  pointer-events: none;
+}
+
+/* State modifiers */
+.embed-content.output-hidden .editor {
+  width: 100%;
+}
+
+.embed-content.output-hidden .output-panel {
+  display: none;
+}
+
+.embed-container.hide-buttons .toggle,
+.embed-container.hide-buttons button {
+  display: none;
+}
+
+.embed-container.read-only .editor {
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+/* Light theme */
+.embed-container.light-theme {
+  background: #fff;
+  color: #333;
+}
+
+.embed-container.light-theme .embed-content .col,
+.embed-container.light-theme .embed-content .output-panel {
+  background: #f5f5f5;
+  border-color: #ddd;
+}
+
+.embed-container.light-theme .editor {
+  background: #fff;
+  border: 1px solid #ddd;
+}
+
+.embed-container.light-theme .output {
+  background: #f5f5f5;
+  color: #333;
+}
+
+/* ========================================
+   Responsive Styles
+   ======================================== */
+
+/* Tablet and mobile */
+@media (max-width: 768px) {
+  .embed-header h1 {
+    font-size: 1rem;
+  }
+
+  .embed-content {
+    flex-direction: column;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .embed-content .col {
+    min-height: 300px;
+    max-height: 50vh;
+  }
+
+  .embed-content .output-panel {
+    min-height: 200px;
+    max-height: 40vh;
+  }
+
+  .embed-content .output-panel .output {
+    font-size: 12px;
+  }
+
+  .embed-content.output-hidden .editor {
+    width: 100%;
+  }
+
+  /* Sticky footer on mobile */
+  footer {
+    position: sticky;
+    bottom: 0;
+    background: #1e1f2e;
+    z-index: 100;
+    border-top: 1px solid #333;
+    padding: 10px;
+  }
+
+  footer .flex {
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+
+  /* Scrollbar for button area */
+  footer .flex::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  footer .flex::-webkit-scrollbar-track {
+    background: #2a2b3d;
+  }
+
+  footer .flex::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 2px;
+  }
+
+  footer .status {
+    flex: 1 1 100%;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+  }
+
+  .editor {
+    min-height: 250px;
+    overflow-x: auto;
+  }
+
+  button {
+    min-width: fit-content;
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .toggle-output {
+    padding: 8px 10px;
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 480px) {
+  .embed-content {
+    padding: 5px;
+    gap: 5px;
+  }
+
+  .embed-content .col {
+    min-height: 250px;
+  }
+
+  .embed-content .output-panel {
+    min-height: 150px;
+    max-height: 250px;
+  }
+
+  .embed-content .output-panel .status {
+    font-size: 0.75rem;
+  }
+
+  .embed-content .output-panel .output {
+    font-size: 11px;
+    padding: 8px;
+  }
+
+  .editor {
+    min-height: 200px;
+    font-size: 13px;
+  }
+
+  footer {
+    padding: 8px;
+  }
+
+  footer .status {
+    font-size: 12px;
+  }
+
+  footer button {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
+
+/* Landscape mode on mobile */
+@media (max-width: 768px) and (orientation: landscape) {
+  .embed-content {
+    flex-direction: row;
+  }
+
+  .embed-content .output-panel {
+    max-height: none;
+    min-height: auto;
+    flex: 0 0 40%;
+  }
+}

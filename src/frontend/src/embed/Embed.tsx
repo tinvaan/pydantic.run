@@ -1,4 +1,4 @@
-import { createSignal, onMount } from 'solid-js'
+import { createSignal, onMount, Show } from 'solid-js'
 
 import Convert from 'ansi-to-html'
 import Editor from '../editor'
@@ -20,7 +20,7 @@ interface EmbedConfig {
   toggleConsole?: boolean
 }
 
-export default function EmbedApp() {
+export default function Embed() {
   const [status, setStatus] = createSignal<string | null>(null)
   const [running, setRunning] = createSignal(false)
   const [installed, setInstalled] = createSignal('')
@@ -29,6 +29,8 @@ export default function EmbedApp() {
   const [config, setConfig] = createSignal<EmbedConfig>({})
   const [showOutput, setShowOutput] = createSignal(false)
   const [showScrollHint, setShowScrollHint] = createSignal(false)
+  const [isMobile, setIsMobile] = createSignal(false)
+  
   let terminalOutput = ''
   let worker: Worker
   let outputRef!: HTMLPreElement
@@ -36,10 +38,15 @@ export default function EmbedApp() {
   let instanceId: string | null = null
 
   onMount(async () => {
+    // Check if mobile
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+
     // Parse URL parameters for embed configuration
     const params = new URLSearchParams(window.location.search)
-
-    // Get instance ID from URL params
     instanceId = params.get('instanceId')
 
     const embedConfig: EmbedConfig = {
@@ -54,8 +61,6 @@ export default function EmbedApp() {
       toggleConsole: params.get('toggleConsole') === 'true',
     }
     setConfig(embedConfig)
-
-    // Set initial output visibility
     setShowOutput(!embedConfig.toggleConsole)
 
     // Apply theme
@@ -81,7 +86,6 @@ export default function EmbedApp() {
         setInstalled(data.message.length > 0 ? `Installed dependencies: ${data.message}` : '')
       } else if (data.kind == 'end') {
         setRunning(false)
-        // Send completion message to parent
         window.parent.postMessage({ type: 'pydantic-run:complete', output: terminalOutput, instanceId }, '*')
       } else {
         setVersions(data as Versions)
@@ -92,27 +96,22 @@ export default function EmbedApp() {
         let terminalHtml = replaceAnsiLinks(escapedOutput)
         terminalHtml = ansiConverter.toHtml(terminalHtml)
         setOutputHtml(terminalHtml)
-        outputRef.scrollTop = outputRef.scrollHeight
-
-        // Send output update to parent
+        if (outputRef) {
+          outputRef.scrollTop = outputRef.scrollHeight
+        }
         window.parent.postMessage({ type: 'pydantic-run:output', output: terminalOutput, instanceId }, '*')
       }
     }
 
     // Listen for messages from parent window
     window.addEventListener('message', (event) => {
-      // Only respond to messages with matching instance ID
-      if (event.data.instanceId !== instanceId) {
-        return
-      }
-
+      if (event.data.instanceId !== instanceId) return
+      
       if (event.data.type === 'pydantic-run:run') {
         runCode(event.data.files || getCurrentFiles())
       } else if (event.data.type === 'pydantic-run:setCode') {
-        // This will be handled by the editor component
         window.dispatchEvent(new CustomEvent('setEditorCode', { detail: event.data.code }))
       } else if (event.data.type === 'pydantic-run:getCode') {
-        // Get current code from editor
         window.dispatchEvent(new CustomEvent('getEditorCode'))
       }
     })
@@ -127,26 +126,14 @@ export default function EmbedApp() {
     // Send ready message to parent
     window.parent.postMessage({ type: 'pydantic-run:ready', instanceId }, '*')
 
-    // Check if on mobile and show scroll hint
-    if (window.innerWidth <= 768) {
+    // Show scroll hint on mobile
+    if (isMobile() && embedConfig.toggleConsole) {
       setShowScrollHint(true)
       setTimeout(() => setShowScrollHint(false), 5000)
     }
-
-    // Handle window resize
-    window.addEventListener('resize', () => {
-      if (window.innerWidth <= 768 && footerRef) {
-        // Check if footer has horizontal scroll
-        if (footerRef.scrollWidth > footerRef.clientWidth) {
-          setShowScrollHint(true)
-          setTimeout(() => setShowScrollHint(false), 3000)
-        }
-      }
-    })
   })
 
   async function runCode(files: CodeFile[]) {
-    // Show output panel when code is run
     if (config().toggleConsole) {
       setShowOutput(true)
     }
@@ -159,7 +146,6 @@ export default function EmbedApp() {
   }
 
   function getCurrentFiles(): CodeFile[] {
-    // This will be implemented to get current editor files
     return []
   }
 
@@ -167,38 +153,90 @@ export default function EmbedApp() {
     setShowOutput(!showOutput())
   }
 
+  // Apply container classes based on config
+  const containerClasses = () => {
+    const classes = ['embed-container']
+    if (config().theme === 'light') classes.push('light-theme')
+    if (config().hideButtons) classes.push('hide-buttons')
+    if (config().readOnly) classes.push('read-only')
+    return classes.join(' ')
+  }
+
+  const contentClasses = () => {
+    const classes = ['embed-content']
+    if (!showOutput()) classes.push('output-hidden')
+    if (isMobile()) classes.push('mobile')
+    return classes.join(' ')
+  }
+
   return (
-    <main class="embed-container">
-      {!config().hideHeader && (
+    <main class={containerClasses()}>
+      <Show when={!config().hideHeader}>
         <header class="embed-header">
           <h1>pydantic.run</h1>
         </header>
-      )}
-      <section class={`embed-content ${showOutput() ? '' : 'output-hidden'}`}>
-        <Editor 
-          runCode={runCode} 
-          running={running()} 
-          embed={true}
-          embedConfig={config()}
-          showOutput={showOutput()}
-          toggleOutput={toggleOutput}
-          footerRef={(el) => { footerRef = el }}
-          instanceId={instanceId}
-        />
-        {showOutput() && (
-          <div class="col output-panel">
-            <div class="status my-5">{status() || <>&nbsp;</>}</div>
-            <div class="installed">{installed()}</div>
-            <pre class="output" innerHTML={outputHtml()} ref={outputRef}></pre>
-            {!config().hideVersions && <Versions versions={versions()} />}
+      </Show>
+
+      <section class={contentClasses()}>
+        {/* Editor Panel */}
+        <div class="editor-panel">
+          <Editor 
+            runCode={runCode} 
+            running={running()} 
+            embed={true}
+            embedConfig={config()}
+            showOutput={showOutput()}
+            toggleOutput={toggleOutput}
+            footerRef={(el) => { footerRef = el }}
+            instanceId={instanceId}
+          />
+        </div>
+
+        {/* Output Panel */}
+        <Show when={showOutput()}>
+          <div class="output-panel">
+            <Show when={status()}>
+              <div class="status">
+                {status()}
+              </div>
+            </Show>
+            <Show when={installed()}>
+              <div class="installed">
+                {installed()}
+              </div>
+            </Show>
+            <pre 
+              ref={outputRef}
+              class="output"
+              innerHTML={outputHtml()}
+            />
+            <Show when={!config().hideVersions && versions()}>
+              <div class="versions">
+                <a
+                  href={`https://www.python.org/downloads/release/python-${versions()!.python.replace(/\./g, '')}/`}
+                  target="_blank"
+                >
+                  Python {versions()!.python}
+                </a>
+                {', '}
+                <a
+                  href={`https://pyodide.org/en/stable/project/changelog.html#version-${versions()!.pyodide.replace(/\./g, '-')}`}
+                  target="_blank"
+                >
+                  Pyodide {versions()!.pyodide}
+                </a>
+              </div>
+            </Show>
           </div>
-        )}
+        </Show>
       </section>
-      {showScrollHint() && (
+
+      {/* Mobile Scroll Hint */}
+      <Show when={showScrollHint()}>
         <div class="scroll-hint">
           ← Swipe for buttons →
         </div>
-      )}
+      </Show>
     </main>
   )
 }
@@ -212,30 +250,6 @@ function escapeHTML(html: string): string {
 function replaceAnsiLinks(terminalOutput: string): string {
   return terminalOutput.replace(
     /\x1B]8;id=\d+;(.+?)\x1B\\(?:\x1B\[\d+;\d+m)?(.+?)(?:\x1B\[0m)?\x1B]8;;\x1B\\/g,
-    (_, url, text) => `<a href="${url}" target="_blank">${text}</a>`,
-  )
-}
-
-function Versions(props: { versions: Versions | null }) {
-  return (
-    <div class="status text-right smaller">
-      {props.versions && (
-        <>
-          <a
-            href={`https://www.python.org/downloads/release/python-${props.versions.python.replace(/\./g, '')}/`}
-            target="_blank"
-          >
-            Python {props.versions.python}
-          </a>
-          ,{' '}
-          <a
-            href={`https://pyodide.org/en/stable/project/changelog.html#version-${props.versions.pyodide.replace(/\./g, '-')}`}
-            target="_blank"
-          >
-            Pyodide {props.versions.pyodide}
-          </a>
-        </>
-      )}
-    </div>
+    (_, url, text) => `<a href="${url}" target="_blank" class="terminal-link">${text}</a>`,
   )
 }
