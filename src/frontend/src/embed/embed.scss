@@ -28,13 +28,15 @@ $spacing: (
   xxl: 20px
 );
 
+@use 'sass:map';
+
 // Helper function
 @function color($name) {
-  @return map-get($colors, $name);
+  @return map.get($colors, $name);
 }
 
 @function space($name) {
-  @return map-get($spacing, $name);
+  @return map.get($spacing, $name);
 }
 
 /* Base container styles */
