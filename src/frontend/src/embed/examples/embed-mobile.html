@@ -62,7 +62,13 @@
             overflow: hidden;
             position: relative;
             width: 100%;
-            height: 400px;
+            height: 500px;
+            display: flex;
+        }
+        
+        .editor-wrapper > div {
+            width: 100%;
+            height: 100%;
         }
         
         .device-preview {
@@ -160,7 +166,7 @@
             }
             
             .editor-wrapper {
-                height: 350px;
+                height: 400px;
             }
         }
         
@@ -266,7 +272,7 @@
         // Example 1: Standard mobile-optimized editor
         const editor1 = new PydanticRun('#mobile-editor1', {
             baseUrl: window.location.origin,
-            height: '100%',
+            height: '500px',
             initialCode: `# Mobile-optimized editor
 from pydantic import BaseModel
 from typing import List
@@ -293,7 +299,7 @@ print(f"Features: {', '.join(app.features)}")`,
         // Example 2: Toggle console mode for mobile
         const editor2 = new PydanticRun('#mobile-editor2', {
             baseUrl: window.location.origin,
-            height: '100%',
+            height: '500px',
             toggleConsole: true,
             hideHeader: true,
             initialCode: `# Toggle console for more space
@@ -316,7 +322,7 @@ print("Perfect for small screens!")
         // Example 3: Minimal UI for very small screens
         const editor3 = new PydanticRun('#mobile-editor3', {
             baseUrl: window.location.origin,
-            height: '100%',
+            height: '500px',
             hideHeader: true,
             hideVersions: true,
             toggleConsole: true,

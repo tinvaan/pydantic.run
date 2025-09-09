@@ -168,7 +168,7 @@ export default function EmbedApp() {
   }
 
   return (
-    <main class="embed-container" style={{ height: config().height }}>
+    <main class="embed-container">
       {!config().hideHeader && (
         <header class="embed-header">
           <h1>pydantic.run</h1>

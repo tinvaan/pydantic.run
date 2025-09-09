@@ -195,7 +195,7 @@ export default function (props: EditorProps) {
   }
 
   return (
-    <div class="col pb-10">
+    <div class={props.embed ? "col" : "col pb-10"}>
       <Show when={files().length} fallback={<div class="loading">loading...</div>}>
         <Tabs files={files()} addFile={addFile} changeFile={changeFile} closeFile={closeFile} />
         {editorEl}
