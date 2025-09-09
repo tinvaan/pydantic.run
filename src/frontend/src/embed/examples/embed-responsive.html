@@ -103,7 +103,7 @@
     <div class="feature-list">
         <h3>Configuration Options Used:</h3>
         <ul>
-            <li><code>hideOutputInitially: true</code> - Hides the output panel until code is run</li>
+            <li><code>toggleConsole: true</code> - Hides the output panel initially and enables toggle button</li>
             <li><code>hideButtons: true</code> - Removes built-in Run/Save/Fork buttons</li>
             <li><code>hideHeader: true</code> - Removes the pydantic.run header</li>
             <li>Smooth CSS transitions for panel appearance</li>
@@ -121,7 +121,7 @@
         editor1 = new PydanticRun('#responsive-editor1', {
             baseUrl: window.location.origin,
             height: '400px',
-            hideOutputInitially: true,
+            toggleConsole: true,
             hideHeader: true,
             initialCode: `from pydantic import BaseModel, Field
 from typing import List
@@ -159,7 +159,7 @@ print(f"\\n{post.publish()}")`,
         editor2 = new PydanticRun('#responsive-editor2', {
             baseUrl: window.location.origin,
             height: '350px',
-            hideOutputInitially: true,
+            toggleConsole: true,
             hideButtons: true,
             hideHeader: true,
             initialCode: `# Click the green "Run Code" button above to execute
@@ -190,7 +190,7 @@ print("\\nSum of first 10 Fibonacci numbers:",
         standardEditor = new PydanticRun('#standard-editor', {
             baseUrl: window.location.origin,
             height: '350px',
-            hideOutputInitially: false,  // Output always visible
+            toggleConsole: false,  // Output always visible
             hideHeader: true,
             initialCode: `# Standard view - output panel is always visible
 

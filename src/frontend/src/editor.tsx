@@ -18,7 +18,7 @@ interface EditorProps {
     initialCode?: string
     height?: string
     readOnly?: boolean
-    hideOutputInitially?: boolean
+    toggleConsole?: boolean
   }
   showOutput?: boolean
   toggleOutput?: () => void
@@ -235,7 +235,7 @@ export default function (props: EditorProps) {
                     Run
                   </button>
                 </div>
-                {props.embed && props.embedConfig?.hideOutputInitially && props.showOutput !== undefined && (
+                {props.embed && props.embedConfig?.toggleConsole && props.showOutput !== undefined && (
                   <div>
                     <button
                       class="toggle-output"

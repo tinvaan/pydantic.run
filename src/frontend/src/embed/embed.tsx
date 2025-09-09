@@ -17,7 +17,7 @@ interface EmbedConfig {
   initialCode?: string
   height?: string
   readOnly?: boolean
-  hideOutputInitially?: boolean
+  toggleConsole?: boolean
 }
 
 export default function EmbedApp() {
@@ -44,12 +44,12 @@ export default function EmbedApp() {
       initialCode: params.get('code') ? decodeURIComponent(params.get('code')!) : undefined,
       height: params.get('height') || '600px',
       readOnly: params.get('readOnly') === 'true',
-      hideOutputInitially: params.get('hideOutputInitially') === 'true',
+      toggleConsole: params.get('toggleConsole') === 'true',
     }
     setConfig(embedConfig)
 
     // Set initial output visibility
-    setShowOutput(!embedConfig.hideOutputInitially)
+    setShowOutput(!embedConfig.toggleConsole)
 
     // Apply theme
     if (embedConfig.theme === 'light') {
@@ -118,7 +118,7 @@ export default function EmbedApp() {
 
   async function runCode(files: CodeFile[]) {
     // Show output panel when code is run
-    if (config().hideOutputInitially) {
+    if (config().toggleConsole) {
       setShowOutput(true)
     }
     setRunning(true)

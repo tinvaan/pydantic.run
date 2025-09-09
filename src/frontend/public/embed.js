@@ -29,7 +29,7 @@
         theme: options.theme || 'dark',
         initialCode: options.initialCode || '',
         readOnly: options.readOnly || false,
-        hideOutputInitially: options.hideOutputInitially || false,
+        toggleConsole: options.toggleConsole || false,
         onReady: options.onReady || null,
         onOutput: options.onOutput || null,
         onComplete: options.onComplete || null,
@@ -53,7 +53,7 @@
         theme: this.options.theme,
         height: this.options.height,
         readOnly: this.options.readOnly.toString(),
-        hideOutputInitially: this.options.hideOutputInitially.toString(),
+        toggleConsole: this.options.toggleConsole.toString(),
       });
 
       if (this.options.initialCode) {
