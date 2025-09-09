@@ -1,0 +1,510 @@
+/* ========================================
+   Consolidated Embed Styles (SCSS)
+   ======================================== */
+
+// Color variables
+$colors: (
+  bg-primary: #1e1f2e,
+  bg-secondary: #2a2b3d,
+  border: #333,
+  border-light: #444,
+  text-primary: #fff,
+  text-muted: #999,
+  accent: #667eea,
+  accent-alt: #764ba2,
+  success: #4CAF50,
+  success-dark: #45a049,
+  link: #569CFF,
+  link-hover: #7eb4ff
+);
+
+// Spacing variables
+$spacing: (
+  xs: 5px,
+  sm: 8px,
+  md: 10px,
+  lg: 12px,
+  xl: 16px,
+  xxl: 20px
+);
+
+// Helper function
+@function color($name) {
+  @return map-get($colors, $name);
+}
+
+@function space($name) {
+  @return map-get($spacing, $name);
+}
+
+/* Base container styles */
+.embed-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  position: relative;
+  background: color(bg-primary);
+  color: color(text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+
+  /* Header styles */
+  .embed-header {
+    flex-shrink: 0;
+    padding: space(md) space(xxl);
+    border-bottom: 1px solid color(border);
+    background: rgba(30, 31, 46, 0.95);
+    backdrop-filter: blur(10px);
+
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, color(accent) 0%, color(accent-alt) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  }
+
+  /* Main content area */
+  .embed-content {
+    flex: 1 1 auto;
+    display: flex;
+    gap: space(md);
+    padding: space(md);
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    transition: all 0.3s ease;
+
+    > * {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* Editor panel - wraps the Editor component */
+    .editor-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Editor column styles (for the Editor component) */
+    .col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Output panel styles */
+    .output-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid color(border);
+      background: color(bg-secondary);
+      padding: space(md);
+      border-radius: space(sm);
+      animation: slideIn 0.3s ease;
+
+      .status,
+      .installed {
+        font-size: 0.9rem;
+        color: color(text-muted);
+        margin-bottom: space(md);
+      }
+
+      .output {
+        flex: 1;
+        overflow: auto;
+        background: color(bg-primary);
+        padding: space(lg);
+        border-radius: 6px;
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-size: 14px;
+        line-height: 1.5;
+        border: 1px solid color(border);
+      }
+
+      .versions {
+        margin-top: space(md);
+        font-size: 0.85rem;
+        text-align: right;
+        color: color(text-muted);
+
+        a {
+          color: color(text-muted);
+          text-decoration: none;
+          transition: color 0.2s;
+
+          &:hover {
+            color: color(accent);
+          }
+        }
+      }
+    }
+
+    // State modifiers
+    &.output-hidden {
+      .editor {
+        width: 100%;
+      }
+
+      .output-panel {
+        display: none;
+      }
+    }
+  }
+
+  /* Tabs styles */
+  .tabs {
+    flex-shrink: 0;
+    min-height: auto;
+    border-bottom: 1px solid color(border);
+  }
+
+  /* Editor styles */
+  .editor {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* Ensure Monaco editor fills space */
+  .cm-editor,
+  .code-editor {
+    height: 100%;
+  }
+
+  /* Footer styles */
+  footer {
+    flex-shrink: 0;
+    background: rgba(30, 31, 46, 0.95);
+    border-top: 1px solid color(border-light);
+    padding: space(sm) space(lg);
+    backdrop-filter: blur(10px);
+    margin-top: auto;
+
+    .flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: space(sm);
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: color(text-muted);
+    }
+  }
+
+  /* Button styles */
+  button {
+    padding: space(sm) space(xl);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+
+    &.green {
+      background: linear-gradient(135deg, color(success) 0%, color(success-dark) 100%);
+      color: white;
+      box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
+
+      &:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+  }
+
+  /* Terminal link styles */
+  .terminal-link {
+    color: color(link);
+    text-decoration: underline;
+
+    &:hover {
+      color: color(link-hover);
+    }
+  }
+
+  /* Toggle output button */
+  .toggle-output {
+    background: #555;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: space(sm) space(lg);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+
+    &:hover {
+      background: #666;
+    }
+
+    svg {
+      display: block;
+    }
+  }
+
+  /* State modifiers */
+  &.hide-buttons {
+    .toggle,
+    button {
+      display: none;
+    }
+  }
+
+  &.read-only .editor {
+    pointer-events: none;
+    opacity: 0.8;
+  }
+
+  /* Light theme */
+  &.light-theme {
+    background: #fff;
+    color: #333;
+
+    .embed-content {
+      .col,
+      .output-panel {
+        background: #f5f5f5;
+        border-color: #ddd;
+      }
+    }
+
+    .editor {
+      background: #fff;
+      border: 1px solid #ddd;
+    }
+
+    .output {
+      background: #f5f5f5;
+      color: #333;
+    }
+  }
+}
+
+/* Scroll hint for mobile */
+.scroll-hint {
+  position: fixed;
+  bottom: 60px;
+  right: space(md);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: space(sm) space(lg);
+  border-radius: 20px;
+  font-size: 13px;
+  z-index: 200;
+  animation: slideInRight 0.5s ease, pulseHint 2s infinite;
+  pointer-events: none;
+}
+
+/* Animations */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulseHint {
+  0%, 100% { 
+    opacity: 0.8;
+  }
+  50% { 
+    opacity: 1;
+  }
+}
+
+/* ========================================
+   Responsive Styles
+   ======================================== */
+
+/* Tablet and mobile */
+@media (max-width: 768px) {
+  .embed-container {
+    .embed-header h1 {
+      font-size: 1rem;
+    }
+
+    .embed-content {
+      flex-direction: column;
+      padding: space(sm);
+      gap: space(sm);
+
+      .col {
+        min-height: 300px;
+        max-height: 50vh;
+      }
+
+      .output-panel {
+        min-height: 200px;
+        max-height: 40vh;
+
+        .output {
+          font-size: 12px;
+        }
+
+        .status {
+          font-size: 0.75rem;
+        }
+      }
+
+      &.output-hidden .editor {
+        width: 100%;
+      }
+    }
+
+    /* Sticky footer on mobile */
+    footer {
+      position: sticky;
+      bottom: 0;
+      background: color(bg-primary);
+      z-index: 100;
+      border-top: 1px solid color(border);
+      padding: space(md);
+
+      .flex {
+        justify-content: flex-end;
+        gap: space(sm);
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: space(xs);
+
+        // Scrollbar for button area
+        &::-webkit-scrollbar {
+          height: 4px;
+        }
+
+        &::-webkit-scrollbar-track {
+          background: color(bg-secondary);
+        }
+
+        &::-webkit-scrollbar-thumb {
+          background: #555;
+          border-radius: 2px;
+        }
+      }
+
+      .status {
+        flex: 1 1 100%;
+        margin-bottom: space(sm);
+        font-size: 0.75rem;
+      }
+    }
+
+    .editor {
+      min-height: 250px;
+      overflow-x: auto;
+    }
+
+    button {
+      min-width: fit-content;
+      white-space: nowrap;
+      padding: space(sm) space(lg);
+      font-size: 14px;
+    }
+
+    .toggle-output {
+      padding: space(sm) space(md);
+    }
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 480px) {
+  .embed-container {
+    .embed-content {
+      padding: space(xs);
+      gap: space(xs);
+
+      .col {
+        min-height: 250px;
+      }
+
+      .output-panel {
+        min-height: 150px;
+        max-height: 250px;
+
+        .status {
+          font-size: 0.75rem;
+        }
+
+        .output {
+          font-size: 11px;
+          padding: space(sm);
+        }
+      }
+    }
+
+    .editor {
+      min-height: 200px;
+      font-size: 13px;
+    }
+
+    footer {
+      padding: space(sm);
+
+      .status {
+        font-size: 12px;
+      }
+
+      button {
+        padding: 6px space(md);
+        font-size: 13px;
+      }
+    }
+  }
+}
+
+/* Landscape mode on mobile */
+@media (max-width: 768px) and (orientation: landscape) {
+  .embed-container .embed-content {
+    flex-direction: row;
+
+    .output-panel {
+      max-height: none;
+      min-height: auto;
+      flex: 0 0 40%;
+    }
+  }
+}
