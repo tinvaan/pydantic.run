@@ -5,6 +5,7 @@
   min-height: 300px;
   height: 100%;
   overflow: hidden;
+  position: relative;
 
   &.light-theme {
     background: #fff;
@@ -102,6 +103,147 @@
 
     svg {
       display: block;
+    }
+  }
+
+  .scroll-hint {
+    position: fixed;
+    bottom: 60px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    z-index: 200;
+    animation: slideInRight 0.5s ease, pulseHint 2s infinite;
+    pointer-events: none;
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes pulseHint {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
+  }
+
+  // Mobile responsive styles
+  @media (max-width: 768px) {
+    .embed-content {
+      flex-direction: column;
+      padding: 5px;
+      gap: 5px;
+
+      &.output-hidden {
+        .editor {
+          width: 100%;
+        }
+      }
+
+      .output-panel {
+        min-height: 200px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+    }
+
+    // Make footer sticky on mobile for easy access to buttons
+    footer {
+      position: sticky;
+      bottom: 0;
+      background: #1e1f2e;
+      z-index: 100;
+      border-top: 1px solid #333;
+      padding: 10px;
+
+      .flex {
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 5px;
+
+        // Add subtle scrollbar for button area
+        &::-webkit-scrollbar {
+          height: 4px;
+        }
+
+        &::-webkit-scrollbar-track {
+          background: #2a2b3d;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          background: #555;
+          border-radius: 2px;
+        }
+      }
+    }
+
+    // Ensure editor is scrollable on mobile
+    .editor {
+      min-height: 250px;
+      overflow-x: auto;
+    }
+
+    // Adjust button sizes for mobile
+    button {
+      min-width: fit-content;
+      white-space: nowrap;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+
+    .toggle-output {
+      padding: 8px 10px;
+    }
+  }
+
+  // Very small screens
+  @media (max-width: 480px) {
+    .embed-content {
+      .output-panel {
+        max-height: 250px;
+      }
+    }
+
+    .editor {
+      min-height: 200px;
+      font-size: 13px;
+    }
+
+    footer {
+      padding: 8px;
+
+      .status {
+        font-size: 12px;
+      }
+    }
+
+    button {
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+  }
+
+  // Landscape mode on mobile
+  @media (max-width: 768px) and (orientation: landscape) {
+    .embed-content {
+      flex-direction: row;
+
+      .output-panel {
+        max-height: none;
+        min-height: auto;
+        flex: 0 0 40%;
+      }
     }
   }
 }

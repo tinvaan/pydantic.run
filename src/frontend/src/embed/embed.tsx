@@ -28,9 +28,11 @@ export default function EmbedApp() {
   const [versions, setVersions] = createSignal<Versions | null>(null)
   const [config, setConfig] = createSignal<EmbedConfig>({})
   const [showOutput, setShowOutput] = createSignal(false)
+  const [showScrollHint, setShowScrollHint] = createSignal(false)
   let terminalOutput = ''
   let worker: Worker
   let outputRef!: HTMLPreElement
+  let footerRef: HTMLElement | undefined
 
   onMount(async () => {
     // Parse URL parameters for embed configuration
@@ -114,6 +116,23 @@ export default function EmbedApp() {
 
     // Send ready message to parent
     window.parent.postMessage({ type: 'pydantic-run:ready' }, '*')
+
+    // Check if on mobile and show scroll hint
+    if (window.innerWidth <= 768) {
+      setShowScrollHint(true)
+      setTimeout(() => setShowScrollHint(false), 5000)
+    }
+
+    // Handle window resize
+    window.addEventListener('resize', () => {
+      if (window.innerWidth <= 768 && footerRef) {
+        // Check if footer has horizontal scroll
+        if (footerRef.scrollWidth > footerRef.clientWidth) {
+          setShowScrollHint(true)
+          setTimeout(() => setShowScrollHint(false), 3000)
+        }
+      }
+    })
   })
 
   async function runCode(files: CodeFile[]) {
@@ -153,6 +172,7 @@ export default function EmbedApp() {
           embedConfig={config()}
           showOutput={showOutput()}
           toggleOutput={toggleOutput}
+          footerRef={(el) => { footerRef = el }}
         />
         {showOutput() && (
           <div class="col output-panel">
@@ -163,6 +183,11 @@ export default function EmbedApp() {
           </div>
         )}
       </section>
+      {showScrollHint() && (
+        <div class="scroll-hint">
+          ← Swipe for buttons →
+        </div>
+      )}
     </main>
   )
 }

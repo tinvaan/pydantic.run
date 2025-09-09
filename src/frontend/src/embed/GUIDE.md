@@ -233,6 +233,23 @@ The embed system uses `postMessage` for secure cross-origin communication. The f
 4. Network access from Python code is limited by browser security policies
 5. File system access is virtualized and isolated
 
+## Mobile Support
+
+The embedded editor is fully responsive and optimized for mobile devices:
+
+### Mobile Features:
+* **Sticky footer** - Run and toggle buttons always accessible at bottom
+* **Responsive layout** - Vertical stacking on portrait, side-by-side on landscape
+* **Touch optimized** - Larger touch targets for mobile interaction
+* **Scroll indicators** - Visual hints when buttons are off-screen
+* **Smart sizing** - Automatic adjustment for different screen sizes
+
+### Responsive Breakpoints:
+* **Mobile**: ≤768px - Vertical layout, sticky footer, scroll hints
+* **Small screens**: ≤480px - Compact UI, smaller fonts
+* **Landscape mobile**: Horizontal layout with split view
+* **Tablet/Desktop**: >768px - Standard side-by-side layout
+
 ## Browser Support
 
 The embedded editor requires:
@@ -245,7 +262,8 @@ Tested on:
 
 * Chrome/Edge 90+
 * Firefox 89+
-* Safari 14.1+
+* Safari 14.1+ (iOS Safari included)
+* Mobile Chrome/Firefox
 
 ## Examples
 

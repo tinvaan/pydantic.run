@@ -22,6 +22,7 @@ interface EditorProps {
   }
   showOutput?: boolean
   toggleOutput?: () => void
+  footerRef?: (el: HTMLElement) => void
 }
 
 export default function (props: EditorProps) {
@@ -193,7 +194,7 @@ export default function (props: EditorProps) {
       <Show when={files().length} fallback={<div class="loading">loading...</div>}>
         <Tabs files={files()} addFile={addFile} changeFile={changeFile} closeFile={closeFile} />
         {editorEl}
-        <footer>
+        <footer ref={props.footerRef}>
           <div>
             <span class={fadeOut() ? 'middle status fade fadeout' : 'middle status fade'}>{saveStatus()}</span>
           </div>
