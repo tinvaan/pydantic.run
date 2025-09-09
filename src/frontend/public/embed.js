@@ -18,6 +18,9 @@
         throw new Error('Container element not found');
       }
 
+      // Generate unique instance ID
+      this.instanceId = 'pydantic-run-' + Math.random().toString(36).substr(2, 9);
+
       this.options = {
         baseUrl: options.baseUrl || 'https://pydantic.run',
         height: options.height || '600px',
@@ -39,6 +42,7 @@
       this.iframe = null;
       this.ready = false;
       this.messageQueue = [];
+      this.messageHandler = null;
 
       this.init();
     }
@@ -54,6 +58,7 @@
         height: this.options.height,
         readOnly: this.options.readOnly.toString(),
         toggleConsole: this.options.toggleConsole.toString(),
+        instanceId: this.instanceId, // Pass instance ID to iframe
       });
 
       if (this.options.initialCode) {
@@ -78,10 +83,16 @@
     }
 
     setupMessageListener() {
-      window.addEventListener('message', (event) => {
+      // Store the handler so we can remove it later
+      this.messageHandler = (event) => {
         // Verify origin if baseUrl is not localhost
         if (!this.options.baseUrl.includes('localhost') && 
             !event.origin.startsWith(this.options.baseUrl)) {
+          return;
+        }
+
+        // Check if message is from our iframe instance
+        if (event.data.instanceId !== this.instanceId) {
           return;
         }
 
@@ -112,14 +123,18 @@
             }
             break;
         }
-      });
+      };
+
+      window.addEventListener('message', this.messageHandler);
     }
 
     postMessage(message) {
+      // Add instance ID to all outgoing messages
+      const messageWithId = { ...message, instanceId: this.instanceId };
       if (this.ready) {
-        this.iframe.contentWindow.postMessage(message, '*');
+        this.iframe.contentWindow.postMessage(messageWithId, '*');
       } else {
-        this.messageQueue.push(message);
+        this.messageQueue.push(messageWithId);
       }
     }
 
@@ -152,6 +167,12 @@
     }
 
     destroy() {
+      // Remove event listener
+      if (this.messageHandler) {
+        window.removeEventListener('message', this.messageHandler);
+        this.messageHandler = null;
+      }
+
       if (this.iframe && this.iframe.parentNode) {
         this.iframe.parentNode.removeChild(this.iframe);
       }

@@ -1,9 +1,9 @@
-import { onMount, createSignal, Show } from 'solid-js'
+import { createSignal, onMount, Show } from 'solid-js'
 
-import type { CodeFile } from './types'
-import { retrieve, store } from './store.ts'
-import { Tabs, findActive } from './tabs'
 import type { Editor } from './monacoEditor'
+import { retrieve, store } from './store.ts'
+import { findActive, Tabs } from './tabs'
+import type { CodeFile } from './types'
 
 interface EditorProps {
   runCode: (files: CodeFile[]) => void
@@ -23,6 +23,7 @@ interface EditorProps {
   showOutput?: boolean
   toggleOutput?: () => void
   footerRef?: (el: HTMLElement) => void
+  instanceId?: string | null
 }
 
 export default function (props: EditorProps) {
@@ -81,10 +82,14 @@ export default function (props: EditorProps) {
         editor!.setValue(e.detail)
       })
       window.addEventListener('getEditorCode', () => {
-        window.parent.postMessage({ 
-          type: 'pydantic-run:code', 
-          code: editor!.getValue() 
-        }, '*')
+        const message: any = {
+          type: 'pydantic-run:code',
+          code: editor!.getValue()
+        }
+        if (props.instanceId) {
+          message.instanceId = props.instanceId
+        }
+        window.parent.postMessage(message, '*')
       })
     }
   })

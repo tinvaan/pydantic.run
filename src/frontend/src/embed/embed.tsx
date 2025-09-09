@@ -33,10 +33,15 @@ export default function EmbedApp() {
   let worker: Worker
   let outputRef!: HTMLPreElement
   let footerRef: HTMLElement | undefined
+  let instanceId: string | null = null
 
   onMount(async () => {
     // Parse URL parameters for embed configuration
     const params = new URLSearchParams(window.location.search)
+
+    // Get instance ID from URL params
+    instanceId = params.get('instanceId')
+
     const embedConfig: EmbedConfig = {
       hideHeader: params.get('hideHeader') === 'true',
       hideVersions: params.get('hideVersions') === 'true',
@@ -77,7 +82,7 @@ export default function EmbedApp() {
       } else if (data.kind == 'end') {
         setRunning(false)
         // Send completion message to parent
-        window.parent.postMessage({ type: 'pydantic-run:complete', output: terminalOutput }, '*')
+        window.parent.postMessage({ type: 'pydantic-run:complete', output: terminalOutput, instanceId }, '*')
       } else {
         setVersions(data as Versions)
       }
@@ -88,14 +93,19 @@ export default function EmbedApp() {
         terminalHtml = ansiConverter.toHtml(terminalHtml)
         setOutputHtml(terminalHtml)
         outputRef.scrollTop = outputRef.scrollHeight
-        
+
         // Send output update to parent
-        window.parent.postMessage({ type: 'pydantic-run:output', output: terminalOutput }, '*')
+        window.parent.postMessage({ type: 'pydantic-run:output', output: terminalOutput, instanceId }, '*')
       }
     }
 
     // Listen for messages from parent window
     window.addEventListener('message', (event) => {
+      // Only respond to messages with matching instance ID
+      if (event.data.instanceId !== instanceId) {
+        return
+      }
+
       if (event.data.type === 'pydantic-run:run') {
         runCode(event.data.files || getCurrentFiles())
       } else if (event.data.type === 'pydantic-run:setCode') {
@@ -115,7 +125,7 @@ export default function EmbedApp() {
     }
 
     // Send ready message to parent
-    window.parent.postMessage({ type: 'pydantic-run:ready' }, '*')
+    window.parent.postMessage({ type: 'pydantic-run:ready', instanceId }, '*')
 
     // Check if on mobile and show scroll hint
     if (window.innerWidth <= 768) {
@@ -173,6 +183,7 @@ export default function EmbedApp() {
           showOutput={showOutput()}
           toggleOutput={toggleOutput}
           footerRef={(el) => { footerRef = el }}
+          instanceId={instanceId}
         />
         {showOutput() && (
           <div class="col output-panel">
