@@ -2,8 +2,8 @@ import { createSignal, onMount } from 'solid-js'
 
 import Convert from 'ansi-to-html'
 import Editor from '../editor'
+import type { CodeFile, RunCode, Versions, WorkerResponse } from '../types'
 import Worker from '../worker?worker'
-import type { WorkerResponse, RunCode, CodeFile, Versions } from '../types'
 
 const decoder = new TextDecoder()
 const ansiConverter = new Convert({ colors: { 1: '#CE9178', 4: '#569CFF', 5: '#F00' } })
@@ -17,6 +17,7 @@ interface EmbedConfig {
   initialCode?: string
   height?: string
   readOnly?: boolean
+  hideOutputInitially?: boolean
 }
 
 export default function EmbedApp() {
@@ -26,6 +27,7 @@ export default function EmbedApp() {
   const [outputHtml, setOutputHtml] = createSignal('')
   const [versions, setVersions] = createSignal<Versions | null>(null)
   const [config, setConfig] = createSignal<EmbedConfig>({})
+  const [showOutput, setShowOutput] = createSignal(false)
   let terminalOutput = ''
   let worker: Worker
   let outputRef!: HTMLPreElement
@@ -42,8 +44,12 @@ export default function EmbedApp() {
       initialCode: params.get('code') ? decodeURIComponent(params.get('code')!) : undefined,
       height: params.get('height') || '600px',
       readOnly: params.get('readOnly') === 'true',
+      hideOutputInitially: params.get('hideOutputInitially') === 'true',
     }
     setConfig(embedConfig)
+
+    // Set initial output visibility
+    setShowOutput(!embedConfig.hideOutputInitially)
 
     // Apply theme
     if (embedConfig.theme === 'light') {
@@ -111,6 +117,10 @@ export default function EmbedApp() {
   })
 
   async function runCode(files: CodeFile[]) {
+    // Show output panel when code is run
+    if (config().hideOutputInitially) {
+      setShowOutput(true)
+    }
     setRunning(true)
     setStatus('Starting Python...')
     setInstalled('')
@@ -124,6 +134,10 @@ export default function EmbedApp() {
     return []
   }
 
+  function toggleOutput() {
+    setShowOutput(!showOutput())
+  }
+
   return (
     <main class="embed-container" style={{ height: config().height }}>
       {!config().hideHeader && (
@@ -131,19 +145,23 @@ export default function EmbedApp() {
           <h1>pydantic.run</h1>
         </header>
       )}
-      <section class="embed-content">
+      <section class={`embed-content ${showOutput() ? '' : 'output-hidden'}`}>
         <Editor 
           runCode={runCode} 
           running={running()} 
           embed={true}
           embedConfig={config()}
+          showOutput={showOutput()}
+          toggleOutput={toggleOutput}
         />
-        <div class="col">
-          <div class="status my-5">{status() || <>&nbsp;</>}</div>
-          <div class="installed">{installed()}</div>
-          <pre class="output" innerHTML={outputHtml()} ref={outputRef}></pre>
-          {!config().hideVersions && <Versions versions={versions()} />}
-        </div>
+        {showOutput() && (
+          <div class="col output-panel">
+            <div class="status my-5">{status() || <>&nbsp;</>}</div>
+            <div class="installed">{installed()}</div>
+            <pre class="output" innerHTML={outputHtml()} ref={outputRef}></pre>
+            {!config().hideVersions && <Versions versions={versions()} />}
+          </div>
+        )}
       </section>
     </main>
   )

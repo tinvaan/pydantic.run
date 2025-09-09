@@ -57,6 +57,7 @@ This guide explains how to embed the pydantic.run Python editor in external webp
 | `theme` | string | 'dark' | Editor theme ('dark' or 'light') |
 | `initialCode` | string | '' | Initial code to display |
 | `readOnly` | boolean | false | Make editor read-only |
+| `hideOutputInitially` | boolean | false | Hide output panel until code is run, with toggle button to show/hide |
 | `onReady` | function | null | Callback when editor is ready |
 | `onOutput` | function | null | Callback for output updates |
 | `onComplete` | function | null | Callback when execution completes |
@@ -79,6 +80,7 @@ Available parameters:
 * `theme` - Editor theme (dark/light)
 * `height` - Editor height
 * `readOnly` - Read-only mode (true/false)
+* `hideOutputInitially` - Hide output until run (true/false)
 * `code` - Initial code (URL encoded)
 
 ## API Methods

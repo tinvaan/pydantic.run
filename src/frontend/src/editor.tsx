@@ -18,7 +18,10 @@ interface EditorProps {
     initialCode?: string
     height?: string
     readOnly?: boolean
+    hideOutputInitially?: boolean
   }
+  showOutput?: boolean
+  toggleOutput?: () => void
 }
 
 export default function (props: EditorProps) {
@@ -221,16 +224,37 @@ export default function (props: EditorProps) {
               </div>
             )}
             {!props.embedConfig?.hideButtons && (
-              <div>
-                <button
-                  class="green"
-                  onClick={run}
-                  disabled={props.running}
-                  title="Run code in your browser and display the output"
-                >
-                  Run
-                </button>
-              </div>
+              <>
+                <div>
+                  <button
+                    class="green"
+                    onClick={run}
+                    disabled={props.running}
+                    title="Run code in your browser and display the output"
+                  >
+                    Run
+                  </button>
+                </div>
+                {props.embed && props.embedConfig?.hideOutputInitially && props.showOutput !== undefined && (
+                  <div>
+                    <button
+                      class="toggle-output"
+                      onClick={props.toggleOutput}
+                      title={props.showOutput ? "Hide output panel" : "Show output panel"}
+                    >
+                      {props.showOutput ? (
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                          <path d="M1 3h14v2H1zm0 4h14v2H1zm0 4h14v2H1z"/>
+                        </svg>
+                      ) : (
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                          <path d="M1 3h8v2H1zm0 4h8v2H1zm0 4h8v2H1zm10-8h4v10h-4z"/>
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </footer>

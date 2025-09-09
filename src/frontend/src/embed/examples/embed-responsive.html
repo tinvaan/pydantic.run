@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pydantic.run - Responsive Embed Example</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        .example-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        .info {
+            background: #e8f4fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .editor-container {
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+            min-height: 400px;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        .feature-list {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        .feature-list li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Responsive Embed Example</h1>
+    
+    <div class="info">
+        <p><strong>New Features:</strong></p>
+        <ol>
+            <li><strong>Hide output initially</strong> - The terminal/output panel is hidden initially and appears when you click "Run".</li>
+            <li><strong>Toggle button</strong> - After running code, a toggle button appears next to "Run" to show/hide the output panel.</li>
+        </ol>
+        <p>This creates a more focused editing experience, especially useful for:</p>
+        <ul>
+            <li>Educational content where you want users to focus on code first</li>
+            <li>Documentation examples where output is secondary</li>
+            <li>Mobile-responsive designs with limited screen space</li>
+            <li>Allowing users to maximize editor space after viewing results</li>
+        </ul>
+    </div>
+
+    <!-- Example 1: Hide Output Initially with Toggle -->
+    <div class="example-section">
+        <h2>Example 1: Hide Output Initially with Toggle</h2>
+        <p>The editor takes full width initially. Click "Run" to see the output panel slide in!</p>
+        <p>After running, use the toggle button (next to Run) to show/hide the output panel.</p>
+        <div class="editor-container">
+            <div id="responsive-editor1"></div>
+        </div>
+    </div>
+
+    <!-- Example 2: Hide Output + No Buttons -->
+    <div class="example-section">
+        <h2>Example 2: Clean Editor (No Output, Custom Run)</h2>
+        <p>Output hidden initially, no built-in buttons. Use the custom button below to run:</p>
+        <button onclick="runEditor2()" style="padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 10px;">
+            Run Code
+        </button>
+        <div class="editor-container">
+            <div id="responsive-editor2"></div>
+        </div>
+    </div>
+
+    <!-- Example 3: Comparison -->
+    <div class="example-section">
+        <h2>Example 3: Compare with Standard View</h2>
+        <p>Standard view for comparison - output panel is always visible:</p>
+        <div class="editor-container">
+            <div id="standard-editor"></div>
+        </div>
+    </div>
+
+    <div class="feature-list">
+        <h3>Configuration Options Used:</h3>
+        <ul>
+            <li><code>hideOutputInitially: true</code> - Hides the output panel until code is run</li>
+            <li><code>hideButtons: true</code> - Removes built-in Run/Save/Fork buttons</li>
+            <li><code>hideHeader: true</code> - Removes the pydantic.run header</li>
+            <li>Smooth CSS transitions for panel appearance</li>
+        </ul>
+    </div>
+
+    <!-- For local development -->
+    <script src="/embed.js"></script>
+    <!-- For production: <script src="https://pydantic.run/embed.js"></script> -->
+
+    <script>
+        let editor1, editor2, standardEditor;
+
+        // Example 1: Hide Output Initially
+        editor1 = new PydanticRun('#responsive-editor1', {
+            baseUrl: window.location.origin,
+            height: '400px',
+            hideOutputInitially: true,
+            hideHeader: true,
+            initialCode: `from pydantic import BaseModel, Field
+from typing import List
+from datetime import datetime
+
+class BlogPost(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    content: str
+    tags: List[str] = []
+    published: bool = False
+    created_at: datetime = Field(default_factory=datetime.now)
+    
+    def publish(self):
+        self.published = True
+        return f"Post '{self.title}' has been published!"
+
+# Create a blog post
+post = BlogPost(
+    title="Understanding Pydantic Validation",
+    content="Pydantic provides powerful data validation...",
+    tags=["python", "validation", "tutorial"]
+)
+
+print("Blog Post Created:")
+print(f"Title: {post.title}")
+print(f"Tags: {', '.join(post.tags)}")
+print(f"Status: {'Published' if post.published else 'Draft'}")
+print(f"\\n{post.publish()}")`,
+            onReady: function() {
+                console.log('Responsive Editor 1 ready');
+            }
+        });
+
+        // Example 2: Clean Editor with custom run button
+        editor2 = new PydanticRun('#responsive-editor2', {
+            baseUrl: window.location.origin,
+            height: '350px',
+            hideOutputInitially: true,
+            hideButtons: true,
+            hideHeader: true,
+            initialCode: `# Click the green "Run Code" button above to execute
+
+def fibonacci_generator(n):
+    """Generate Fibonacci sequence up to n terms"""
+    a, b = 0, 1
+    count = 0
+    
+    while count < n:
+        yield a
+        a, b = b, a + b
+        count += 1
+
+# Generate first 10 Fibonacci numbers
+print("Fibonacci Sequence:")
+for i, num in enumerate(fibonacci_generator(10)):
+    print(f"F({i}) = {num}")
+    
+print("\\nSum of first 10 Fibonacci numbers:", 
+      sum(fibonacci_generator(10)))`,
+            onReady: function() {
+                console.log('Responsive Editor 2 ready');
+            }
+        });
+
+        // Example 3: Standard view for comparison
+        standardEditor = new PydanticRun('#standard-editor', {
+            baseUrl: window.location.origin,
+            height: '350px',
+            hideOutputInitially: false,  // Output always visible
+            hideHeader: true,
+            initialCode: `# Standard view - output panel is always visible
+
+print("This is the standard view")
+print("The output panel is always visible on the right")
+print("Compare this with the examples above!")
+
+for i in range(3):
+    print(f"Line {i + 1}: Output is immediately visible")`,
+            onReady: function() {
+                console.log('Standard Editor ready');
+            }
+        });
+
+        // Function to run editor 2
+        function runEditor2() {
+            editor2.run();
+        }
+    </script>
+</body>
+</html>
