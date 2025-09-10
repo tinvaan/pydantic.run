@@ -2,6 +2,7 @@ import { createLogger, defineConfig } from 'vite'
 // vite-plugin-monaco-editor-esm avoids a warning from monaco about workers not working
 import monacoEditorEsmPlugin from 'vite-plugin-monaco-editor-esm'
 import solidPlugin from 'vite-plugin-solid'
+import { viteStaticCopy } from 'vite-plugin-static-copy'
 
 const customLogger = createLogger()
 const loggerWarn = customLogger.warn
@@ -19,6 +20,14 @@ export default defineConfig({
       languageWorkers: ['editorWorkerService'],
     }),
     solidPlugin(),
+    viteStaticCopy({
+      targets: [
+        {
+          src: '../../examples',
+          dest: '.'
+        }
+      ]
+    })
   ],
   worker: {
     format: 'es',
@@ -34,4 +43,10 @@ export default defineConfig({
     },
   },
   customLogger,
+  server: {
+    fs: {
+      allow: ['..', '../..'] // Allow serving files from parent directories
+    }
+  },
+  publicDir: 'public'
 })
