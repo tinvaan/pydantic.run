@@ -34,7 +34,7 @@ export default function Embed() {
   let terminalOutput = ''
   let worker: Worker
   let outputRef!: HTMLPreElement
-  let footerRef: HTMLElement | undefined
+
   let instanceId: string | null = null
 
   onMount(async () => {
@@ -187,7 +187,7 @@ export default function Embed() {
             embedConfig={config()}
             showOutput={showOutput()}
             toggleOutput={toggleOutput}
-            footerRef={(el) => { footerRef = el }}
+            footerRef={() => {}}
             instanceId={instanceId}
           />
         </div>
@@ -230,13 +230,6 @@ export default function Embed() {
           </div>
         </Show>
       </section>
-
-      {/* Mobile Scroll Hint */}
-      <Show when={showScrollHint()}>
-        <div class="scroll-hint">
-          ← Swipe for buttons →
-        </div>
-      </Show>
     </main>
   )
 }
