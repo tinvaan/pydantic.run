@@ -28,7 +28,7 @@ export default function Embed() {
   const [versions, setVersions] = createSignal<Versions | null>(null)
   const [config, setConfig] = createSignal<EmbedConfig>({})
   const [showOutput, setShowOutput] = createSignal(false)
-  const [showScrollHint, setShowScrollHint] = createSignal(false)
+
   const [isMobile, setIsMobile] = createSignal(false)
   
   let terminalOutput = ''
@@ -125,12 +125,6 @@ export default function Embed() {
 
     // Send ready message to parent
     window.parent.postMessage({ type: 'pydantic-run:ready', instanceId }, '*')
-
-    // Show scroll hint on mobile
-    if (isMobile() && embedConfig.toggleConsole) {
-      setShowScrollHint(true)
-      setTimeout(() => setShowScrollHint(false), 5000)
-    }
   })
 
   async function runCode(files: CodeFile[]) {
